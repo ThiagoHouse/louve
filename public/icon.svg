@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="#0d1b3e"/>
+  
+  <!-- Musical note with cross influence -->
+  <g transform="translate(256, 256)">
+    <!-- Note stem (vertical bar) -->
+    <rect x="30" y="-140" width="28" height="200" fill="#ffffff" rx="14"/>
+    
+    <!-- Note flag (curved) -->
+    <path d="M 58 -140 Q 120 -130 120 -80 Q 120 -40 58 -30" 
+          fill="#ffffff" stroke="none"/>
+    
+    <!-- Note head (ellipse) -->
+    <ellipse cx="15" cy="70" rx="45" ry="35" fill="#ffffff"/>
+    
+    <!-- Subtle cross element integrated -->
+    <path d="M -100 -20 L -100 60 M -140 20 L -60 20" 
+          stroke="#ffffff" stroke-width="24" stroke-linecap="round" opacity="0.9"/>
+  </g>
+  
+  <!-- Decorative music lines (staff-inspired) -->
+  <g opacity="0.15">
+    <line x1="80" y1="380" x2="200" y2="380" stroke="#ffffff" stroke-width="4"/>
+    <line x1="80" y1="400" x2="200" y2="400" stroke="#ffffff" stroke-width="4"/>
+    <line x1="80" y1="420" x2="200" y2="420" stroke="#ffffff" stroke-width="4"/>
+  </g>
+</svg>
