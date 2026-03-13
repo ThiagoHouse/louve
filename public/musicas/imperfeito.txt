@@ -1,6 +1,3 @@
-[titulo] Imperfeito
-[artista] Seven Plus e Rayssa Andreoli
-
 [secao] Verso 1
 Era uma vez
 Eu, dentro de casa, cansado do mesmo

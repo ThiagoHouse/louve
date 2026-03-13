@@ -1,6 +1,3 @@
-[titulo] Oceans (Onde Meus Pés Podem Falhar)
-[artista] Hillsong United
-
 [secao] Verso 1
 Você me chama nas águas profundas
 Onde meus pés podem falhar

@@ -3,8 +3,12 @@ import { Song, SongLine } from '../types/song';
 export function parseSongFile(content: string, filename: string): Song {
   const rawLines = content.split('\n').map((l) => l.trim());
 
-  let title = filename.replace(/\.txt$/i, '');
-  let artist = '';
+  // Extract title and artist from filename
+  const filenameWithoutExt = filename.replace(/\.txt$/i, '');
+  const parts = filenameWithoutExt.split(' - ');
+  const title = parts[0].trim();
+  const artist = parts.length > 1 ? parts.slice(1).join(' - ').trim() : '';
+  
   const songLines: SongLine[] = [];
   const sections: string[] = [];
   let currentSection = '';
@@ -12,15 +16,9 @@ export function parseSongFile(content: string, filename: string): Song {
   for (const line of rawLines) {
     if (!line) continue;
 
-    const titleMatch = line.match(/^\[titulo\]\s*(.+)$/i);
-    const artistMatch = line.match(/^\[artista\]\s*(.+)$/i);
     const sectionMatch = line.match(/^\[secao\]\s*(.+)$/i);
 
-    if (titleMatch) {
-      title = titleMatch[1];
-    } else if (artistMatch) {
-      artist = artistMatch[1];
-    } else if (sectionMatch) {
+    if (sectionMatch) {
       currentSection = sectionMatch[1];
       if (!sections.includes(currentSection)) {
         sections.push(currentSection);
