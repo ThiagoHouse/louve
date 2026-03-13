@@ -13,7 +13,16 @@ export default function Apresentacao() {
   const [song, setSong] = useState<Song | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showControls, setShowControls] = useState(false);
   const activeRef = useRef<HTMLDivElement>(null);
+
+  // Load controls visibility preference
+  useEffect(() => {
+    const saved = localStorage.getItem('showControls');
+    if (saved !== null) {
+      setShowControls(saved === 'true');
+    }
+  }, []);
 
   useEffect(() => {
     const found = getSongById(id);
@@ -37,6 +46,14 @@ export default function Apresentacao() {
     setActiveIndex(index);
   }, []);
 
+  const toggleControls = useCallback(() => {
+    setShowControls((prev) => {
+      const newValue = !prev;
+      localStorage.setItem('showControls', String(newValue));
+      return newValue;
+    });
+  }, []);
+
   // Keyboard navigation
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -56,11 +73,14 @@ export default function Apresentacao() {
         router.push('/');
       } else if (e.key === 'f' || e.key === 'F') {
         toggleFullscreen();
+      } else if (e.key === 'c' || e.key === 'C' || e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        toggleControls();
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [goNext, goPrev, song, router]);
+  }, [goNext, goPrev, song, router, toggleControls]);
 
   // Scroll active line into view
   useEffect(() => {
@@ -199,53 +219,64 @@ export default function Apresentacao() {
       </div>
 
       {/* Bottom controls */}
-      <div className="shrink-0 border-t border-white/10 bg-black/20 px-5 py-3">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
-          {/* Prev button */}
-          <button
-            onClick={goPrev}
-            disabled={activeIndex === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-20 disabled:cursor-not-allowed transition text-sm font-medium"
-          >
-            ↑ Anterior
-          </button>
+      {showControls && (
+        <div className="shrink-0 border-t border-white/10 bg-black/20 px-5 py-3">
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
+            {/* Prev button */}
+            <button
+              onClick={goPrev}
+              disabled={activeIndex === 0}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-20 disabled:cursor-not-allowed transition text-sm font-medium"
+            >
+              ↑ Anterior
+            </button>
 
-          {/* Progress dots */}
-          <div className="flex-1 flex justify-center">
-            <div className="flex gap-1 items-center overflow-hidden max-w-[200px]">
-              {song.lines.map((_, i) => {
-                const diff = Math.abs(i - activeIndex);
-                if (diff > 5) return null;
-                return (
-                  <button
-                    key={i}
-                    onClick={() => goToIndex(i)}
-                    className={`rounded-full transition-all ${
-                      i === activeIndex
-                        ? 'w-3 h-3 bg-blue-400'
-                        : 'w-1.5 h-1.5 bg-white/20 hover:bg-white/40'
-                    }`}
-                  />
-                );
-              })}
+            {/* Progress dots */}
+            <div className="flex-1 flex justify-center">
+              <div className="flex gap-1 items-center overflow-hidden max-w-[200px]">
+                {song.lines.map((_, i) => {
+                  const diff = Math.abs(i - activeIndex);
+                  if (diff > 5) return null;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => goToIndex(i)}
+                      className={`rounded-full transition-all ${
+                        i === activeIndex
+                          ? 'w-3 h-3 bg-blue-400'
+                          : 'w-1.5 h-1.5 bg-white/20 hover:bg-white/40'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Next button */}
+            <button
+              onClick={goNext}
+              disabled={activeIndex === song.lines.length - 1}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/80 hover:bg-blue-500/80 disabled:opacity-20 disabled:cursor-not-allowed transition text-sm font-semibold"
+            >
+              Próxima ↓
+            </button>
           </div>
 
-          {/* Next button */}
-          <button
-            onClick={goNext}
-            disabled={activeIndex === song.lines.length - 1}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/80 hover:bg-blue-500/80 disabled:opacity-20 disabled:cursor-not-allowed transition text-sm font-semibold"
-          >
-            Próxima ↓
-          </button>
+          {/* Hints */}
+          <p className="text-center text-white/15 text-xs mt-2 hidden sm:block">
+            Clique na tela · ↑↓ · Espaço · F fullscreen · C ocultar controles · Esc voltar
+          </p>
         </div>
+      )}
 
-        {/* Hints */}
-        <p className="text-center text-white/15 text-xs mt-2 hidden sm:block">
-          Clique na tela · ↑↓ · Espaço · F fullscreen · Esc voltar
-        </p>
-      </div>
+      {/* Show controls hint when hidden */}
+      {!showControls && (
+        <div className="shrink-0 py-2">
+          <p className="text-center text-white/10 text-xs">
+            Pressione C para mostrar controles
+          </p>
+        </div>
+      )}
     </div>
   );
 }
