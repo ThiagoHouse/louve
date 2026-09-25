@@ -25,3 +25,13 @@ body {
 .animate-fade-slide {
   animation: fadeSlide 0.3s ease forwards;
 }
+
+.lyric-line {
+  width: 100%;
+  text-align: center;
+  transform-origin: center center;
+  transition:
+    font-size 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    font-weight 0.35s ease;
+}

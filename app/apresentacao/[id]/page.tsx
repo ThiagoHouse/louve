@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Song, SongLine } from '@/app/types/song';
 import { getSongById } from '@/app/lib/storage';
@@ -14,7 +14,6 @@ export default function Apresentacao() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(false);
-  const activeRef = useRef<HTMLDivElement>(null);
 
   // Load controls visibility preference
   useEffect(() => {
@@ -82,11 +81,6 @@ export default function Apresentacao() {
     return () => window.removeEventListener('keydown', handler);
   }, [goNext, goPrev, song, router, toggleControls]);
 
-  // Scroll active line into view
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [activeIndex]);
-
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -111,25 +105,18 @@ export default function Apresentacao() {
     );
   }
 
-  const getLineOpacity = (index: number): number => {
+  const getLineStyle = (index: number) => {
     const diff = Math.abs(index - activeIndex);
-    if (diff === 0) return 1;
-    if (diff === 1) return 0.45;
-    if (diff === 2) return 0.25;
-    return 0.12;
-  };
+    const fontSize =
+      diff === 0
+        ? 'clamp(2.5rem, 5.2vw, 4.25rem)'
+        : diff === 1
+          ? 'clamp(1.5rem, 2.9vw, 2.1rem)'
+          : 'clamp(1.25rem, 2.3vw, 1.65rem)';
+    const opacity = diff === 0 ? 1 : diff === 1 ? 0.45 : diff === 2 ? 0.25 : 0.12;
+    const fontWeight = diff === 0 ? 700 : diff === 1 ? 500 : 400;
 
-  const getLineScale = (index: number): string => {
-    const diff = Math.abs(index - activeIndex);
-    if (diff === 0) return 'scale-100';
-    return 'scale-95';
-  };
-
-  const getLineFontSize = (index: number): string => {
-    const diff = Math.abs(index - activeIndex);
-    if (diff === 0) return 'text-4xl sm:text-5xl font-bold';
-    if (diff === 1) return 'text-2xl sm:text-3xl font-medium';
-    return 'text-xl sm:text-2xl font-normal';
+    return { fontSize, opacity, fontWeight };
   };
 
   // Group consecutive lines by section for sidebar display
@@ -186,30 +173,26 @@ export default function Apresentacao() {
 
       {/* Lines display - click area */}
       <div
-        className="flex-1 flex flex-col justify-center items-center px-6 sm:px-16 py-4 cursor-pointer overflow-hidden"
+        className="flex-1 flex flex-col justify-center items-center px-4 sm:px-8 py-4 cursor-pointer overflow-hidden"
         onClick={goNext}
       >
-        <div className="w-full max-w-3xl space-y-1">
+        <div className="w-full max-w-6xl">
           {song.lines.map((line: SongLine, index: number) => {
             const isActive = index === activeIndex;
-            // Only render lines close to the active one for performance and visual clarity
             const diff = Math.abs(index - activeIndex);
             if (diff > 4) return null;
 
             return (
               <div
                 key={index}
-                ref={isActive ? activeRef : null}
                 onClick={(e) => {
                   e.stopPropagation();
                   goToIndex(index);
                 }}
-                className={`text-center leading-tight transition-all duration-300 px-2 py-1 rounded-xl cursor-pointer
-                  ${getLineFontSize(index)}
-                  ${getLineScale(index)}
-                  ${isActive ? 'text-white' : 'text-white/60 hover:text-white/80'}
-                `}
-                style={{ opacity: getLineOpacity(index) }}
+                className={`lyric-line leading-tight px-2 py-0.5 cursor-pointer ${
+                  isActive ? 'text-white' : 'text-white/70 hover:text-white/85'
+                }`}
+                style={getLineStyle(index)}
               >
                 {line.text}
               </div>
